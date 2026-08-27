@@ -3,7 +3,7 @@ const { chromium } = require("playwright");
 const GROUP_URL = "https://m.facebook.com/groups/1443672949202765";
 const KEYWORDS = [""];
 
-// -------- helpers --------
+// Helpers
 function containsKeyword(text) {
   const lower = text.toLowerCase();
   return KEYWORDS.some(k => lower.includes(k.toLowerCase()));
@@ -26,7 +26,7 @@ function isWithinLastHour(timeInfo) {
   return false;
 }
 
-// -------- main --------
+// Main Execution
 (async () => {
   const context = await chromium.launchPersistentContext(
     "./pw_profile_mobile",
@@ -47,13 +47,12 @@ function isWithinLastHour(timeInfo) {
   await page.waitForTimeout(4000);
 
   console.log("Scrolling...");
- const SCROLL_ROUNDS = 15;
+  const SCROLL_ROUNDS = 15;
 
-for (let i = 0; i < SCROLL_ROUNDS; i++) {
-  await page.mouse.wheel(0, 2000);
-  await page.waitForTimeout(2500);
-}
-
+  for (let i = 0; i < SCROLL_ROUNDS; i++) {
+    await page.mouse.wheel(0, 2000);
+    await page.waitForTimeout(2500);
+  }
 
   const divs = await page.$$("div");
   let matched = 0;
@@ -84,8 +83,7 @@ for (let i = 0; i < SCROLL_ROUNDS; i++) {
     console.log(text);
     const postText = text;
 
-
-    // 🔥 הקליק הקריטי – על גוף הפוסט
+    // Click on the post body to open it
     console.log("Opening post by clicking post body...");
     try {
       await el.click({ force: true });
@@ -96,50 +94,40 @@ for (let i = 0; i < SCROLL_ROUNDS; i++) {
 
     await page.waitForTimeout(4000);
 
-    // ----- extract comments -----
-   // טקסט הפוסט עצמו (כדי לא לכלול אותו כתגובה)
-const postTextClean = postText
-  .replace(/\s+/g, " ")
-  .trim();
+    const postTextClean = postText.replace(/\s+/g, " ").trim();
 
-// שליפת כל הטקסטים בעמוד
-const rawTexts = await page.$$eval("div", divs =>
-  divs.map(d => d.innerText.replace(/\s+/g, " ").trim())
-);
+    const rawTexts = await page.$$eval("div", divs =>
+      divs.map(d => d.innerText.replace(/\s+/g, " ").trim())
+    );
 
-// סינון חכם – רק תגובות אמיתיות
-const comments = rawTexts.filter(t =>
-  t &&
-  t.length <= 10 &&                         // תגובות קצרות (מאוד חשוב)
-  /[a-zA-Zא-ת0-9]/.test(t) &&               // חייב להיות תוכן אמיתי
-  !t.includes("Write a comment") &&
-  !t.includes("Most relevant") &&
-  !t.includes("Admin") &&
-  !t.includes("Author") &&
-  !t.includes("Like") &&
-  !t.includes("Reply") &&
-  !t.includes("Use Facebook") &&
-  !t.includes("Safari") &&
-  !t.includes("Chrome") &&
-  !t.includes("󰍸") &&
-  !t.includes("󰍹") &&
-  !t.includes(postTextClean)                // לא טקסט הפוסט עצמו
-);
+    const comments = rawTexts.filter(t =>
+      t &&
+      t.length <= 10 &&
+      /[a-zA-Zא-ת0-9]/.test(t) &&
+      !t.includes("Write a comment") &&
+      !t.includes("Most relevant") &&
+      !t.includes("Admin") &&
+      !t.includes("Author") &&
+      !t.includes("Like") &&
+      !t.includes("Reply") &&
+      !t.includes("Use Facebook") &&
+      !t.includes("Safari") &&
+      !t.includes("Chrome") &&
+      !t.includes("󰍸") &&
+      !t.includes("󰍹") &&
+      !t.includes(postTextClean)
+    );
 
-// ניקוי כפילויות
-const uniqueComments = [...new Set(comments)];
+    const uniqueComments = [...new Set(comments)];
 
-console.log("COMMENTS:");
-if (uniqueComments.length === 0) {
-  console.log("(no comments found)");
-} else {
-  uniqueComments.forEach((c, i) => {
-    console.log(`${i + 1}. ${c}`);
-  });
-}
-
-
-
+    console.log("COMMENTS:");
+    if (uniqueComments.length === 0) {
+      console.log("(no comments found)");
+    } else {
+      uniqueComments.forEach((c, i) => {
+        console.log(`${i + 1}. ${c}`);
+      });
+    }
 
     console.log("---------------------------");
 
